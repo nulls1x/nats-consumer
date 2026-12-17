@@ -16,11 +16,16 @@ module NatsConsumer
     #   config.error_handler = ->(error, **ctx) { Rollbar.error(error, **ctx) }
     attr_accessor :error_handler
 
+    # Default retry policy for consumers; a consumer overrides any of the keys
+    # with config[:retry]. Delays are in seconds, the last one repeats.
+    attr_accessor :retry_policy
+
     def initialize
       @servers = []
       @redis_url = nil
       @process_wrapper = ->(_msg, &block) { block.call }
       @error_handler = ->(_error, **_ctx) {}
+      @retry_policy = { mode: :skip, delays: [30, 120, 600], max_deliveries: 5, stuck_after: 3 }
     end
   end
 end
