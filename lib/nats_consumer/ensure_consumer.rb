@@ -9,14 +9,20 @@ module NatsConsumer
       attribute :durable_name, Types::String
       attribute :filter_subjects, Types::Array.of(Types::String)
       attribute :deliver_policy, Types::String.default('all')
+      attribute? :max_ack_pending, Types::Integer
+      attribute? :max_deliver, Types::Integer
 
       def from_existed(cfg)
-        cfg.to_h.merge(filter_subjects:, deliver_policy:)
+        cfg.to_h.merge(filter_subjects:, deliver_policy:, **limits)
       end
 
       def for_create
         attributes.except(:stream_name)
       end
+
+      private
+
+      def limits = attributes.slice(:max_ack_pending, :max_deliver)
     end
 
     param :jetstream, Types::Interface(:add_consumer, :consumer_info)
